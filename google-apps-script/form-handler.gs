@@ -63,15 +63,15 @@ function doPost(e) {
       var evnSheet = ss.getSheetByName('EVN-Mitarbeiter');
       if (!evnSheet) {
         evnSheet = ss.insertSheet('EVN-Mitarbeiter');
-        evnSheet.getRange(1, 1, 1, 19).setValues([[
+        evnSheet.getRange(1, 1, 1, 18).setValues([[
           'Zeitstempel', 'Name', 'E-Mail', 'Adresse', 'PLZ', 'Ort', 'Telefon',
           'Anlagen', 'PV-Marke', 'Speicher-Marke', 'Wallbox-Marke', 'Wärmepumpe-Marke',
-          'Smart Meter', 'WLAN',
+          'Smart Meter',
           'Vertrag', 'Leistungsbeschreibung', 'Datenschutz',
           'Status', 'Token'
         ]]);
         evnSheet.setFrozenRows(1);
-        evnSheet.getRange(1, 1, 1, 19).setFontWeight('bold');
+        evnSheet.getRange(1, 1, 1, 18).setFontWeight('bold');
       }
 
       // Check for duplicate email
@@ -105,7 +105,6 @@ function doPost(e) {
         evnBrands.wallbox || '',
         evnBrands.heatpump || '',
         data.smartMeter || '',
-        data.wlan || '',
         data.acceptContract ? 'Ja' : 'Nein',
         data.acceptLeistung ? 'Ja' : 'Nein',
         data.acceptDatenschutz ? 'Ja' : 'Nein',
@@ -154,7 +153,6 @@ function doPost(e) {
           'Telefon: ' + (data.phone || '–') + '\n' +
           'Anlagen: ' + (evnEquipment || 'keine') + '\n' +
           'Smart Meter: ' + (data.smartMeter || '–') + '\n' +
-          'WLAN: ' + (data.wlan || '–') + '\n' +
           'Vertrag zugestimmt: ' + (data.acceptContract ? 'Ja' : 'Nein') + '\n' +
           'Status: ausstehend (Bestätigungs-Mail gesendet)\n' +
           'Zeitpunkt: ' + new Date().toLocaleString('de-AT') + '\n\n' +
@@ -363,12 +361,12 @@ function doGet(e) {
     if (evnSheet) {
       var evnLastRow = evnSheet.getLastRow();
       if (evnLastRow > 1) {
-        // Token is in column 19, Status in column 18
-        var evnTokens = evnSheet.getRange(2, 19, evnLastRow - 1, 1).getValues();
+        // Token is in column 18, Status in column 17
+        var evnTokens = evnSheet.getRange(2, 18, evnLastRow - 1, 1).getValues();
         for (var j = 0; j < evnTokens.length; j++) {
           if (evnTokens[j][0] === params.token) {
             var evnRow = j + 2;
-            var evnStatus = evnSheet.getRange(evnRow, 18).getValue();
+            var evnStatus = evnSheet.getRange(evnRow, 17).getValue();
 
             if (evnStatus === 'bestätigt') {
               return ContentService
@@ -376,7 +374,7 @@ function doGet(e) {
                 .setMimeType(ContentService.MimeType.JSON);
             }
 
-            evnSheet.getRange(evnRow, 18).setValue('bestätigt');
+            evnSheet.getRange(evnRow, 17).setValue('bestätigt');
 
             var evnName = evnSheet.getRange(evnRow, 2).getValue();
             var evnEmail = evnSheet.getRange(evnRow, 3).getValue();

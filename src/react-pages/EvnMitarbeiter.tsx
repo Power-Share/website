@@ -99,7 +99,6 @@ function PartnerForm() {
   const [equipment, setEquipment] = useState<Set<string>>(new Set());
   const [brands, setBrands] = useState<Record<string, string>>({});
   const [smartMeter, setSmartMeter] = useState('');
-  const [wlan, setWlan] = useState('');
   const [acceptContract, setAcceptContract] = useState(false);
   const [acceptLeistung, setAcceptLeistung] = useState(false);
   const [acceptDatenschutz, setAcceptDatenschutz] = useState(false);
@@ -137,7 +136,6 @@ function PartnerForm() {
           equipment: [...equipment],
           brands,
           smartMeter,
-          wlan,
           acceptContract,
           acceptLeistung,
           acceptDatenschutz,
@@ -295,27 +293,6 @@ function PartnerForm() {
               onClick={() => setSmartMeter(opt)}
               className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                 smartMeter === opt
-                  ? 'bg-teal text-white border-teal'
-                  : 'bg-bg-surface text-text-secondary border-border hover:border-teal'
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* WLAN */}
-      <div>
-        <h4 className="font-semibold text-text-primary mb-2">WLAN am Zählerkasten verfügbar?</h4>
-        <div className="flex gap-2">
-          {['Ja', 'Nein', 'Weiß nicht'].map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => setWlan(opt)}
-              className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                wlan === opt
                   ? 'bg-teal text-white border-teal'
                   : 'bg-bg-surface text-text-secondary border-border hover:border-teal'
               }`}
