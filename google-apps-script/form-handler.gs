@@ -63,12 +63,13 @@ function doPost(e) {
       var evnSheet = ss.getSheetByName('EVN-Mitarbeiter');
       if (!evnSheet) {
         evnSheet = ss.insertSheet('EVN-Mitarbeiter');
-        evnSheet.getRange(1, 1, 1, 10).setValues([[
+        evnSheet.getRange(1, 1, 1, 16).setValues([[
           'Zeitstempel', 'Name', 'E-Mail', 'Telefon', 'Abteilung', 'Region',
-          'Nachricht', 'Quelle', 'Status', 'Token'
+          'Anlagen', 'PV-Marke', 'Speicher-Marke', 'Wallbox-Marke', 'Wärmepumpe-Marke',
+          'Smart Meter', 'Nachricht', 'Quelle', 'Status', 'Token'
         ]]);
         evnSheet.setFrozenRows(1);
-        evnSheet.getRange(1, 1, 1, 10).setFontWeight('bold');
+        evnSheet.getRange(1, 1, 1, 16).setFontWeight('bold');
       }
 
       // Check for duplicate email
@@ -85,6 +86,8 @@ function doPost(e) {
       }
 
       var evnToken = generateToken();
+      var evnEquipment = (data.equipment || []).join(', ');
+      var evnBrands = data.brands || {};
 
       evnSheet.appendRow([
         data.timestamp || new Date().toISOString(),
@@ -93,6 +96,12 @@ function doPost(e) {
         data.phone || '',
         data.abteilung || '',
         data.region || '',
+        evnEquipment,
+        evnBrands.pv || '',
+        evnBrands.battery || '',
+        evnBrands.wallbox || '',
+        evnBrands.heatpump || '',
+        data.smartMeter || '',
         data.message || '',
         data.source || 'evn-mitarbeiter-landing',
         'ausstehend',
@@ -139,6 +148,8 @@ function doPost(e) {
           'Telefon: ' + (data.phone || '–') + '\n' +
           'Abteilung: ' + (data.abteilung || '–') + '\n' +
           'Region: ' + (data.region || '–') + '\n' +
+          'Anlagen: ' + (evnEquipment || 'keine') + '\n' +
+          'Smart Meter: ' + (data.smartMeter || '–') + '\n' +
           'Nachricht: ' + (data.message || '–') + '\n' +
           'Status: ausstehend (Bestätigungs-Mail gesendet)\n' +
           'Zeitpunkt: ' + new Date().toLocaleString('de-AT') + '\n\n' +
@@ -347,12 +358,12 @@ function doGet(e) {
     if (evnSheet) {
       var evnLastRow = evnSheet.getLastRow();
       if (evnLastRow > 1) {
-        // Token is in column 10, Status in column 9
-        var evnTokens = evnSheet.getRange(2, 10, evnLastRow - 1, 1).getValues();
+        // Token is in column 16, Status in column 15
+        var evnTokens = evnSheet.getRange(2, 16, evnLastRow - 1, 1).getValues();
         for (var j = 0; j < evnTokens.length; j++) {
           if (evnTokens[j][0] === params.token) {
             var evnRow = j + 2;
-            var evnStatus = evnSheet.getRange(evnRow, 9).getValue();
+            var evnStatus = evnSheet.getRange(evnRow, 15).getValue();
 
             if (evnStatus === 'bestätigt') {
               return ContentService
@@ -360,7 +371,7 @@ function doGet(e) {
                 .setMimeType(ContentService.MimeType.JSON);
             }
 
-            evnSheet.getRange(evnRow, 9).setValue('bestätigt');
+            evnSheet.getRange(evnRow, 15).setValue('bestätigt');
 
             var evnName = evnSheet.getRange(evnRow, 2).getValue();
             var evnEmail = evnSheet.getRange(evnRow, 3).getValue();

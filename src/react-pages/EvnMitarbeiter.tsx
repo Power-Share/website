@@ -69,6 +69,20 @@ const faqs = [
   },
 ];
 
+const equipmentOptions = [
+  { id: 'pv', label: 'PV-Anlage' },
+  { id: 'battery', label: 'Batteriespeicher' },
+  { id: 'wallbox', label: 'Wallbox / E-Auto-Ladestation' },
+  { id: 'heatpump', label: 'Wärmepumpe' },
+] as const;
+
+const brandOptions: Record<string, string[]> = {
+  pv: ['Fronius', 'Huawei', 'SMA', 'Kostal', 'GoodWe', 'Solaredge', 'Enphase', 'Victron', 'Solinteg', 'Andere', 'Weiß ich nicht'],
+  battery: ['BYD', 'Huawei LUNA2000', 'Tesla Powerwall', 'sonnen', 'Fronius / BYD', 'Marstek', 'CATL', 'Pylontech', 'Andere', 'Weiß ich nicht'],
+  wallbox: ['go-e', 'KEBA', 'Fronius Wattpilot', 'Easee', 'ABL', 'Webasto', 'Juice Technology', 'Andere', 'Weiß ich nicht'],
+  heatpump: ['Vaillant', 'Daikin', 'Viessmann', 'Bosch', 'Mitsubishi', 'Panasonic', 'Nibe', 'Andere', 'Weiß ich nicht'],
+};
+
 type FormStatus = 'idle' | 'submitting' | 'success' | 'duplicate' | 'error';
 
 function PartnerForm() {
@@ -77,11 +91,27 @@ function PartnerForm() {
   const [phone, setPhone] = useState('');
   const [abteilung, setAbteilung] = useState('');
   const [region, setRegion] = useState('');
+  const [equipment, setEquipment] = useState<Set<string>>(new Set());
+  const [brands, setBrands] = useState<Record<string, string>>({});
+  const [smartMeter, setSmartMeter] = useState('');
   const [message, setMessage] = useState('');
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
   // TODO: Partnervereinbarung PDF wird von EVN nachgereicht
   // const [acceptPartnervertrag, setAcceptPartnervertrag] = useState(false);
   const [status, setStatus] = useState<FormStatus>('idle');
+
+  const toggleEquipment = (id: string) => {
+    setEquipment((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+        setBrands((b) => { const { [id]: _, ...rest } = b; return rest; });
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,6 +127,9 @@ function PartnerForm() {
           phone,
           abteilung,
           region,
+          equipment: [...equipment],
+          brands,
+          smartMeter,
           message,
           source: 'evn-mitarbeiter-landing',
           timestamp: new Date().toISOString(),
@@ -176,6 +209,77 @@ function PartnerForm() {
             placeholder="Einsatzgebiet / Region *"
             className={`${inputClass} md:col-span-2`}
           />
+        </div>
+      </div>
+
+      {/* Anlagen */}
+      <div>
+        <h4 className="font-semibold text-text-primary mb-1">Was haben Sie zuhause?</h4>
+        <p className="text-text-muted text-sm mb-3">Mehrfachauswahl möglich. Auch ohne Anlagen können Sie teilnehmen.</p>
+        <div className="flex flex-wrap gap-2">
+          {equipmentOptions.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => toggleEquipment(id)}
+              className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                equipment.has(id)
+                  ? 'bg-teal text-white border-teal'
+                  : 'bg-bg-surface text-text-secondary border-border hover:border-teal'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {[...equipment].filter((id) => brandOptions[id]).length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+            {[...equipment]
+              .filter((id) => brandOptions[id])
+              .map((id) => (
+                <select
+                  key={id}
+                  value={brands[id] || ''}
+                  onChange={(e) =>
+                    setBrands((prev) => ({ ...prev, [id]: e.target.value }))
+                  }
+                  className={`${inputClass} appearance-none ${
+                    brands[id] ? 'text-text-primary' : 'text-text-muted'
+                  }`}
+                >
+                  <option value="">
+                    {equipmentOptions.find((o) => o.id === id)?.label}: Marke?
+                  </option>
+                  {brandOptions[id].map((brand) => (
+                    <option key={brand} value={brand}>
+                      {brand}
+                    </option>
+                  ))}
+                </select>
+              ))}
+          </div>
+        )}
+      </div>
+
+      {/* Smart Meter */}
+      <div>
+        <h4 className="font-semibold text-text-primary mb-2">Smart Meter vorhanden?</h4>
+        <div className="flex gap-2">
+          {['Ja', 'Nein', 'Weiß nicht'].map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => setSmartMeter(opt)}
+              className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                smartMeter === opt
+                  ? 'bg-teal text-white border-teal'
+                  : 'bg-bg-surface text-text-secondary border-border hover:border-teal'
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
         </div>
       </div>
 
