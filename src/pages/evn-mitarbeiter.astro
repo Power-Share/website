@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EvnMitarbeiterPage } from '../components/EvnMitarbeiterPage';
+---
+<BaseLayout
+  title="PowerShareHome — EVN-Mitarbeiter Partnerprogramm"
+  description="Werden Sie PowerShareHome-Partner als EVN-Mitarbeiter. Installieren, demonstrieren und empfehlen Sie unser Home Energy Management System."
+  noindex
+>
+  <EvnMitarbeiterPage client:only="react" />
+</BaseLayout>

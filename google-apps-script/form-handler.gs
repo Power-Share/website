@@ -58,7 +58,96 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
-    if (data.type === 'poella-registration') {
+    if (data.type === 'evn-mitarbeiter') {
+      // EVN-Mitarbeiter partner registration with email confirmation
+      var evnSheet = ss.getSheetByName('EVN-Mitarbeiter');
+      if (!evnSheet) {
+        evnSheet = ss.insertSheet('EVN-Mitarbeiter');
+        evnSheet.getRange(1, 1, 1, 10).setValues([[
+          'Zeitstempel', 'Name', 'E-Mail', 'Telefon', 'Abteilung', 'Region',
+          'Nachricht', 'Quelle', 'Status', 'Token'
+        ]]);
+        evnSheet.setFrozenRows(1);
+        evnSheet.getRange(1, 1, 1, 10).setFontWeight('bold');
+      }
+
+      // Check for duplicate email
+      var evnLastRow = evnSheet.getLastRow();
+      if (evnLastRow > 1) {
+        var evnEmails = evnSheet.getRange(2, 3, evnLastRow - 1, 1).getValues();
+        for (var i = 0; i < evnEmails.length; i++) {
+          if (evnEmails[i][0] === data.email) {
+            return ContentService
+              .createTextOutput(JSON.stringify({ status: 'duplicate', message: 'E-Mail bereits registriert' }))
+              .setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+
+      var evnToken = generateToken();
+
+      evnSheet.appendRow([
+        data.timestamp || new Date().toISOString(),
+        data.name || '',
+        data.email || '',
+        data.phone || '',
+        data.abteilung || '',
+        data.region || '',
+        data.message || '',
+        data.source || 'evn-mitarbeiter-landing',
+        'ausstehend',
+        evnToken
+      ]);
+
+      // Send confirmation email
+      var evnConfirmUrl = SITE_URL + '/evn-mitarbeiter?confirm_token=' + evnToken;
+      var evnPlainBody =
+        'Hallo ' + (data.name || '') + ',\n\n' +
+        'vielen Dank für Ihre Registrierung als PowerShareHome-Partner!\n\n' +
+        'Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:\n' + evnConfirmUrl + '\n\n' +
+        'Nach der Bestätigung melden wir uns bei Ihnen mit allen weiteren Informationen zum Onboarding.\n\n' +
+        'Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.\n\n' +
+        'Liebe Grüße,\nDas Power Share Team';
+      var evnHtmlBody =
+        '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">' +
+        '<h2>Hallo ' + (data.name || '') + ',</h2>' +
+        '<p>vielen Dank für Ihre Registrierung als PowerShareHome-Partner!</p>' +
+        '<p>Bitte bestätigen Sie Ihre E-Mail-Adresse, indem Sie auf den folgenden Button klicken:</p>' +
+        '<p style="text-align:center;margin:30px 0">' +
+        '<a href="' + evnConfirmUrl + '" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:6px;font-size:16px">Registrierung bestätigen</a>' +
+        '</p>' +
+        '<p>Oder kopieren Sie diesen Link in Ihren Browser:<br>' +
+        '<a href="' + evnConfirmUrl + '">' + evnConfirmUrl + '</a></p>' +
+        '<p>Nach der Bestätigung melden wir uns bei Ihnen mit allen weiteren Informationen zum Onboarding.</p>' +
+        '<p>Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.</p>' +
+        '<p>Liebe Grüße,<br>Das Power Share Team</p>' +
+        '</div>';
+      GmailApp.sendEmail(data.email,
+        'Bitte bestätigen Sie Ihre Registrierung bei PowerShareHome',
+        evnPlainBody,
+        { htmlBody: evnHtmlBody, name: 'Power Share', from: NOTIFY_EMAIL, replyTo: NOTIFY_EMAIL }
+      );
+
+      // Notify team
+      if (NOTIFY_EMAIL) {
+        GmailApp.sendEmail(
+          NOTIFY_EMAIL,
+          'Neue EVN-Partner-Registrierung: ' + (data.name || data.email),
+          'Neue PowerShareHome Partner-Registrierung:\n\n' +
+          'Name: ' + (data.name || '') + '\n' +
+          'E-Mail: ' + (data.email || '') + '\n' +
+          'Telefon: ' + (data.phone || '–') + '\n' +
+          'Abteilung: ' + (data.abteilung || '–') + '\n' +
+          'Region: ' + (data.region || '–') + '\n' +
+          'Nachricht: ' + (data.message || '–') + '\n' +
+          'Status: ausstehend (Bestätigungs-Mail gesendet)\n' +
+          'Zeitpunkt: ' + new Date().toLocaleString('de-AT') + '\n\n' +
+          'Alle Registrierungen: ' + ss.getUrl(),
+          { from: NOTIFY_EMAIL, name: 'Power Share' }
+        );
+      }
+
+    } else if (data.type === 'poella-registration') {
       // Pölla PowerShareHome registration with email confirmation
       var poellaSheet = ss.getSheetByName('Pölla-Anmeldungen');
       if (!poellaSheet) {
@@ -250,7 +339,59 @@ function doPost(e) {
 function doGet(e) {
   var params = e ? e.parameter : {};
 
-  // Email confirmation handler (called via fetch from the website)
+  // EVN-Mitarbeiter email confirmation
+  if (params.action === 'confirm_evn' && params.token) {
+    var ss2 = SpreadsheetApp.getActiveSpreadsheet();
+    var evnSheet = ss2.getSheetByName('EVN-Mitarbeiter');
+
+    if (evnSheet) {
+      var evnLastRow = evnSheet.getLastRow();
+      if (evnLastRow > 1) {
+        // Token is in column 10, Status in column 9
+        var evnTokens = evnSheet.getRange(2, 10, evnLastRow - 1, 1).getValues();
+        for (var j = 0; j < evnTokens.length; j++) {
+          if (evnTokens[j][0] === params.token) {
+            var evnRow = j + 2;
+            var evnStatus = evnSheet.getRange(evnRow, 9).getValue();
+
+            if (evnStatus === 'bestätigt') {
+              return ContentService
+                .createTextOutput(JSON.stringify({ status: 'already' }))
+                .setMimeType(ContentService.MimeType.JSON);
+            }
+
+            evnSheet.getRange(evnRow, 9).setValue('bestätigt');
+
+            var evnName = evnSheet.getRange(evnRow, 2).getValue();
+            var evnEmail = evnSheet.getRange(evnRow, 3).getValue();
+
+            if (NOTIFY_EMAIL) {
+              GmailApp.sendEmail(
+                NOTIFY_EMAIL,
+                'EVN-Partner BESTÄTIGT: ' + (evnName || evnEmail),
+                'Die Partner-Registrierung wurde per E-Mail bestätigt:\n\n' +
+                'Name: ' + evnName + '\n' +
+                'E-Mail: ' + evnEmail + '\n' +
+                'Bestätigt am: ' + new Date().toLocaleString('de-AT') + '\n\n' +
+                'Alle Registrierungen: ' + ss2.getUrl(),
+                { from: NOTIFY_EMAIL, name: 'Power Share' }
+              );
+            }
+
+            return ContentService
+              .createTextOutput(JSON.stringify({ status: 'confirmed' }))
+              .setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'invalid' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Pölla email confirmation handler (called via fetch from the website)
   if (params.action === 'confirm' && params.token) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var poellaSheet = ss.getSheetByName('Pölla-Anmeldungen');

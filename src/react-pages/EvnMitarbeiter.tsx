@@ -1,0 +1,572 @@
+import { motion } from 'framer-motion';
+import {
+  Wrench,
+  Users,
+  TrendingUp,
+  Shield,
+  Mail,
+  CheckCircle,
+  Loader2,
+  ChevronDown,
+  Cpu,
+  Radio,
+  Smartphone,
+  Zap,
+} from 'lucide-react';
+import { useState } from 'react';
+
+const FORM_ENDPOINT = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+
+const fadeIn = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-40px' },
+  transition: { duration: 0.5 },
+};
+
+function FAQItem({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border border-border rounded-xl overflow-hidden">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between p-5 text-left bg-bg-surface hover:bg-bg-secondary transition-colors"
+      >
+        <span className="font-semibold text-text-primary pr-4">{question}</span>
+        <ChevronDown
+          className={`w-5 h-5 text-text-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open && (
+        <div className="px-5 pb-5 text-text-secondary leading-relaxed">
+          {answer}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const faqs = [
+  {
+    q: 'Brauche ich technische Vorkenntnisse?',
+    a: 'Nein. Die Installation ist einfach (Plug & Play) und wir bieten eine umfassende Schulung an. Technischer Support steht Ihnen jederzeit zur Verfügung.',
+  },
+  {
+    q: 'Wie läuft die Installation beim Kunden ab?',
+    a: 'Energy-Agent an die Steckdose anschließen, Smart-Meter-Adapter am Zähler anbringen, WLAN verbinden — fertig. Die Einrichtung dauert in der Regel unter 30 Minuten.',
+  },
+  {
+    q: 'In welchem Gebiet kann ich das Produkt anbieten?',
+    a: 'Aktuell fokussieren wir uns auf das EVN-Netzgebiet in Niederösterreich. Eine Ausweitung ist geplant.',
+  },
+  {
+    q: 'Erhalte ich Marketingmaterial?',
+    a: 'Ja, nach dem Onboarding stellen wir Ihnen Infomaterial, Produktbeschreibungen und Präsentationsunterlagen zur Verfügung.',
+  },
+  {
+    q: 'Was kostet die Teilnahme am Partnerprogramm?',
+    a: 'Die Teilnahme ist kostenlos. Details zur Zusammenarbeit und Vergütung besprechen wir im Onboarding-Gespräch.',
+  },
+];
+
+type FormStatus = 'idle' | 'submitting' | 'success' | 'duplicate' | 'error';
+
+function PartnerForm() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [abteilung, setAbteilung] = useState('');
+  const [region, setRegion] = useState('');
+  const [message, setMessage] = useState('');
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+  // TODO: Partnervereinbarung PDF wird von EVN nachgereicht
+  // const [acceptPartnervertrag, setAcceptPartnervertrag] = useState(false);
+  const [status, setStatus] = useState<FormStatus>('idle');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!acceptPrivacy) return;
+
+    setStatus('submitting');
+    try {
+      if (FORM_ENDPOINT) {
+        const payload = JSON.stringify({
+          type: 'evn-mitarbeiter',
+          name,
+          email,
+          phone,
+          abteilung,
+          region,
+          message,
+          source: 'evn-mitarbeiter-landing',
+          timestamp: new Date().toISOString(),
+        });
+
+        await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+      }
+      setStatus('success');
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  const inputClass =
+    'w-full px-4 py-3 rounded-lg border border-border bg-bg-surface text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-teal/40 focus:border-teal transition-colors';
+
+  if (status === 'success') {
+    return (
+      <div className="text-center py-10" ref={(el) => el?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+        <CheckCircle className="text-green mx-auto mb-4" size={48} />
+        <h3 className="text-xl font-bold text-text-primary mb-2">
+          Anmeldung erfolgreich!
+        </h3>
+        <p className="text-text-secondary">
+          Vielen Dank für Ihr Interesse am PowerShareHome-Partnerprogramm.
+          Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen soeben gesendet haben.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <h4 className="font-semibold text-text-primary mb-3">Ihre Daten</h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Vor- und Nachname *"
+            className={inputClass}
+          />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="E-Mail-Adresse *"
+            className={inputClass}
+          />
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="Telefon (optional)"
+            className={inputClass}
+          />
+          <input
+            type="text"
+            value={abteilung}
+            onChange={(e) => setAbteilung(e.target.value)}
+            placeholder="Abteilung / Rolle (optional)"
+            className={inputClass}
+          />
+          <input
+            type="text"
+            required
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+            placeholder="Einsatzgebiet / Region *"
+            className={`${inputClass} md:col-span-2`}
+          />
+        </div>
+      </div>
+
+      <div>
+        <h4 className="font-semibold text-text-primary mb-2">Nachricht (optional)</h4>
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={3}
+          placeholder="Haben Sie Fragen oder Anmerkungen?"
+          className={inputClass}
+        />
+      </div>
+
+      {/* Zustimmungen */}
+      <div className="space-y-3">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={acceptPrivacy}
+            onChange={(e) => setAcceptPrivacy(e.target.checked)}
+            className="mt-1 w-5 h-5 rounded border-border text-teal focus:ring-teal accent-teal shrink-0"
+          />
+          <span className="text-text-secondary text-sm leading-relaxed">
+            Ich stimme der{' '}
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal underline underline-offset-2"
+            >
+              Datenschutzerklärung
+            </a>{' '}
+            zu und bin damit einverstanden, dass meine Daten zur Kontaktaufnahme verwendet werden. *
+          </span>
+        </label>
+
+        {/* TODO: Partnervereinbarung Checkbox — PDF wird von EVN nachgereicht
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={acceptPartnervertrag}
+            onChange={(e) => setAcceptPartnervertrag(e.target.checked)}
+            className="mt-1 w-5 h-5 rounded border-border text-teal focus:ring-teal accent-teal shrink-0"
+          />
+          <span className="text-text-secondary text-sm leading-relaxed">
+            Ich stimme der{' '}
+            <a
+              href="/docs/PowerShareHome_Partnervereinbarung_EVN.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal underline underline-offset-2"
+            >
+              Partnervereinbarung
+            </a>{' '}
+            zu. *
+          </span>
+        </label>
+        */}
+      </div>
+
+      <button
+        type="submit"
+        disabled={status === 'submitting' || !acceptPrivacy}
+        className="w-full bg-teal text-white font-semibold py-4 rounded-xl hover:bg-teal-dark transition-colors text-lg flex items-center justify-center gap-2 disabled:opacity-50"
+      >
+        {status === 'submitting' && <Loader2 className="animate-spin" size={20} />}
+        Jetzt registrieren
+      </button>
+
+      {status === 'error' && (
+        <p className="text-coral text-sm text-center">
+          Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut oder kontaktieren Sie uns per E-Mail.
+        </p>
+      )}
+
+      <p className="text-text-muted text-xs text-center">* Pflichtfeld</p>
+    </form>
+  );
+}
+
+function ConfirmationBanner() {
+  const [status, setStatus] = useState<'idle' | 'confirming' | 'confirmed' | 'already' | 'invalid'>(
+    'idle',
+  );
+
+  useState(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('confirm_token');
+    if (!token) return;
+
+    window.history.replaceState({}, '', window.location.pathname);
+    setStatus('confirming');
+
+    fetch(FORM_ENDPOINT + '?action=confirm_evn&token=' + encodeURIComponent(token))
+      .then((r) => r.json())
+      .then((data: { status: string }) => {
+        if (data.status === 'confirmed') setStatus('confirmed');
+        else if (data.status === 'already') setStatus('already');
+        else setStatus('invalid');
+      })
+      .catch(() => setStatus('invalid'));
+  });
+
+  if (status === 'idle') return null;
+
+  if (status === 'confirming') {
+    return (
+      <div className="bg-teal/10 border border-teal/30 rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
+        <Loader2 className="text-teal mx-auto mb-3 animate-spin" size={40} />
+        <h3 className="text-lg font-bold text-text-primary mb-1">Bestätigung läuft…</h3>
+      </div>
+    );
+  }
+
+  if (status === 'confirmed') {
+    return (
+      <div className="bg-green/10 border border-green/30 rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
+        <CheckCircle className="text-green mx-auto mb-3" size={40} />
+        <h3 className="text-lg font-bold text-text-primary mb-1">E-Mail bestätigt!</h3>
+        <p className="text-text-secondary text-sm">
+          Vielen Dank — Ihre Registrierung als PowerShareHome-Partner ist nun bestätigt.
+          Wir melden uns in Kürze mit den nächsten Schritten.
+        </p>
+      </div>
+    );
+  }
+
+  if (status === 'already') {
+    return (
+      <div className="bg-teal/10 border border-teal/30 rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
+        <CheckCircle className="text-teal mx-auto mb-3" size={40} />
+        <h3 className="text-lg font-bold text-text-primary mb-1">Bereits bestätigt</h3>
+        <p className="text-text-secondary text-sm">Ihre Registrierung wurde bereits bestätigt.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-coral/10 border border-coral/30 rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
+      <p className="text-text-primary font-medium">Ungültiger Bestätigungslink. Bitte prüfen Sie Ihre E-Mail oder kontaktieren Sie uns.</p>
+    </div>
+  );
+}
+
+export function EvnMitarbeiter() {
+  return (
+    <div className="min-h-screen bg-bg-primary pt-20">
+      {/* Confirmation Banner */}
+      <div className="pt-24 px-6">
+        <ConfirmationBanner />
+      </div>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy via-navy-light to-navy py-20 md:py-28">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-teal rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-10 w-96 h-96 bg-teal-dark rounded-full blur-3xl" />
+        </div>
+        <div className="relative max-w-4xl mx-auto px-6 text-center">
+          <motion.div {...fadeIn}>
+            <p className="inline-block px-4 py-1.5 rounded-full bg-teal/15 text-teal text-sm font-medium mb-6">
+              EVN-Partnerprogramm
+            </p>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
+              PowerShare<span className="text-teal">Home</span>
+              <span className="block text-2xl md:text-3xl font-medium text-white/80 mt-3">
+                für EVN-Mitarbeiter
+              </span>
+            </h1>
+            <p className="text-xl md:text-2xl text-white/70 mb-8 max-w-2xl mx-auto">
+              Werden Sie Partner und bringen Sie intelligentes Energiemanagement zu Ihren Kunden im EVN-Netzgebiet.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Was ist PowerShareHome */}
+      <section className="py-16 md:py-20">
+        <div className="max-w-4xl mx-auto px-6">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold text-text-primary mb-6">Was ist PowerShareHome?</h2>
+            <div className="space-y-4 text-text-secondary text-lg leading-relaxed">
+              <p>
+                <strong className="text-text-primary">PowerShareHome</strong> ist ein intelligentes
+                Home Energy Management System (HEMS), das Stromerzeugung und -verbrauch im Haushalt
+                optimal aufeinander abstimmt.
+              </p>
+              <p>
+                Ob PV-Anlage, Batteriespeicher, Wallbox oder Wärmepumpe — das System vernetzt alle
+                Komponenten und optimiert den Eigenverbrauch automatisch. Zusätzlich ermöglicht es die
+                Teilnahme an Energiegemeinschaften.
+              </p>
+              <p>
+                Als <strong className="text-text-primary">EVN-Mitarbeiter</strong> können Sie dieses
+                System bei Ihren Kunden installieren, live demonstrieren und so ein zusätzliches
+                Serviceangebot im EVN-Netzgebiet schaffen.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Vorteile */}
+      <section className="py-16 md:py-20 bg-bg-secondary">
+        <div className="max-w-5xl mx-auto px-6">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold text-text-primary mb-10 text-center">
+              Ihre Vorteile als Partner
+            </h2>
+          </motion.div>
+          <div className="grid md:grid-cols-2 gap-6">
+            {[
+              {
+                icon: Wrench,
+                title: 'Einfache Installation',
+                desc: 'Plug-and-Play-Hardware: Energy-Agent anschließen, Smart-Meter-Adapter montieren, fertig. Keine aufwändige Konfiguration nötig.',
+              },
+              {
+                icon: TrendingUp,
+                title: 'Erweitertes Serviceangebot',
+                desc: 'Bieten Sie Ihren Kunden ein innovatives HEMS-Produkt und positionieren Sie sich als Ansprechpartner für die Energiewende.',
+              },
+              {
+                icon: Users,
+                title: 'Kundenbindung stärken',
+                desc: 'Schaffen Sie echten Mehrwert mit intelligenter Energieoptimierung und Transparenz für Ihre Kunden im EVN-Netzgebiet.',
+              },
+              {
+                icon: Shield,
+                title: 'Schulung & Support',
+                desc: 'Umfassende Einschulung und laufender technischer Support. Sie werden bestens vorbereitet.',
+              },
+            ].map(({ icon: Icon, title, desc }) => (
+              <motion.div
+                key={title}
+                {...fadeIn}
+                className="bg-bg-surface border border-border rounded-2xl p-6 flex gap-4"
+              >
+                <div className="w-12 h-12 rounded-xl bg-teal/10 flex items-center justify-center shrink-0">
+                  <Icon className="w-6 h-6 text-teal" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-text-primary mb-1">{title}</h3>
+                  <p className="text-text-secondary text-sm leading-relaxed">{desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Das System */}
+      <section className="py-16 md:py-20">
+        <div className="max-w-5xl mx-auto px-6">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold text-text-primary mb-10 text-center">
+              Das PowerShareHome-System
+            </h2>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: Cpu, name: 'Energy-Agent', desc: 'Mini-PC als Herzstück des Systems' },
+              { icon: Radio, name: 'Smart-Meter-Adapter', desc: 'Liest Verbrauchsdaten am Zähler' },
+              { icon: Smartphone, name: 'PowerShare App', desc: 'Web & Mobile — Energieflüsse im Blick' },
+              { icon: Zap, name: 'egon App', desc: 'Energiegemeinschaft verwalten' },
+            ].map(({ icon: Icon, name, desc }) => (
+              <motion.div
+                key={name}
+                {...fadeIn}
+                className="bg-bg-surface border border-border rounded-2xl p-6 text-center"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-teal/10 flex items-center justify-center mx-auto mb-4">
+                  <Icon className="w-7 h-7 text-teal" />
+                </div>
+                <h3 className="font-semibold text-text-primary mb-1">{name}</h3>
+                <p className="text-text-secondary text-sm">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* So funktioniert's */}
+      <section className="py-16 md:py-20 bg-bg-secondary">
+        <div className="max-w-4xl mx-auto px-6">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold text-text-primary mb-10 text-center">
+              So werden Sie Partner
+            </h2>
+          </motion.div>
+          <div className="space-y-6">
+            {[
+              {
+                step: '1',
+                title: 'Registrieren',
+                desc: 'Füllen Sie das Formular unten aus und bestätigen Sie Ihre E-Mail-Adresse.',
+              },
+              {
+                step: '2',
+                title: 'Onboarding & Schulung',
+                desc: 'Sie erhalten eine Einführung in das System, Installationsanleitung und Zugang zu allen Unterlagen.',
+              },
+              {
+                step: '3',
+                title: 'Installieren & Demonstrieren',
+                desc: 'Installieren Sie PowerShareHome bei Kunden und zeigen Sie die Vorteile live mit der App.',
+              },
+              {
+                step: '4',
+                title: 'Weiterempfehlen',
+                desc: 'Zufriedene Kunden empfehlen weiter — Sie werden zum Ansprechpartner für intelligentes Energiemanagement.',
+              },
+            ].map(({ step, title, desc }) => (
+              <motion.div
+                key={step}
+                {...fadeIn}
+                className="bg-bg-surface border border-border rounded-2xl p-6"
+              >
+                <div className="flex items-start gap-4">
+                  <span className="w-10 h-10 rounded-full bg-teal text-white flex items-center justify-center font-bold shrink-0">
+                    {step}
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-text-primary text-lg">{title}</h3>
+                    <p className="text-text-secondary mt-1">{desc}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Registration Form */}
+      <section className="py-16 md:py-20">
+        <div className="max-w-2xl mx-auto px-6">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold text-text-primary mb-3 text-center">
+              Jetzt registrieren
+            </h2>
+            <p className="text-text-secondary text-center mb-10">
+              Melden Sie sich an und wir nehmen zeitnah Kontakt mit Ihnen auf.
+            </p>
+          </motion.div>
+          <motion.div
+            {...fadeIn}
+            className="bg-bg-surface border-2 border-teal/30 rounded-2xl p-6 md:p-8"
+          >
+            <PartnerForm />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-16 md:py-20 bg-bg-secondary">
+        <div className="max-w-3xl mx-auto px-6">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold text-text-primary mb-10 text-center">
+              Häufige Fragen
+            </h2>
+          </motion.div>
+          <div className="space-y-3">
+            {faqs.map((faq) => (
+              <FAQItem key={faq.q} question={faq.q} answer={faq.a} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Kontakt */}
+      <section className="py-16 md:py-20 bg-navy text-white">
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <motion.div {...fadeIn}>
+            <h2 className="text-3xl font-bold mb-4">Fragen zum Partnerprogramm?</h2>
+            <p className="text-white/70 mb-8 text-lg">
+              Wir freuen uns auf Ihre Nachricht.
+            </p>
+            <a
+              href="mailto:hello@power-share.io"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-teal text-white rounded-xl font-semibold hover:bg-teal-dark transition-colors text-lg"
+            >
+              <Mail className="w-5 h-5" />
+              hello@power-share.io
+            </a>
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  );
+}
