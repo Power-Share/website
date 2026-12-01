@@ -63,13 +63,15 @@ function doPost(e) {
       var evnSheet = ss.getSheetByName('EVN-Mitarbeiter');
       if (!evnSheet) {
         evnSheet = ss.insertSheet('EVN-Mitarbeiter');
-        evnSheet.getRange(1, 1, 1, 16).setValues([[
-          'Zeitstempel', 'Name', 'E-Mail', 'Telefon', 'Abteilung', 'Region',
+        evnSheet.getRange(1, 1, 1, 19).setValues([[
+          'Zeitstempel', 'Name', 'E-Mail', 'Adresse', 'PLZ', 'Ort', 'Telefon',
           'Anlagen', 'PV-Marke', 'Speicher-Marke', 'Wallbox-Marke', 'Wärmepumpe-Marke',
-          'Smart Meter', 'Nachricht', 'Quelle', 'Status', 'Token'
+          'Smart Meter', 'WLAN',
+          'Vertrag', 'Leistungsbeschreibung', 'Datenschutz',
+          'Status', 'Token'
         ]]);
         evnSheet.setFrozenRows(1);
-        evnSheet.getRange(1, 1, 1, 16).setFontWeight('bold');
+        evnSheet.getRange(1, 1, 1, 19).setFontWeight('bold');
       }
 
       // Check for duplicate email
@@ -93,17 +95,20 @@ function doPost(e) {
         data.timestamp || new Date().toISOString(),
         data.name || '',
         data.email || '',
+        data.address || '',
+        data.plz || '',
+        data.ort || '',
         data.phone || '',
-        data.abteilung || '',
-        data.region || '',
         evnEquipment,
         evnBrands.pv || '',
         evnBrands.battery || '',
         evnBrands.wallbox || '',
         evnBrands.heatpump || '',
         data.smartMeter || '',
-        data.message || '',
-        data.source || 'evn-mitarbeiter-landing',
+        data.wlan || '',
+        data.acceptContract ? 'Ja' : 'Nein',
+        data.acceptLeistung ? 'Ja' : 'Nein',
+        data.acceptDatenschutz ? 'Ja' : 'Nein',
         'ausstehend',
         evnToken
       ]);
@@ -142,15 +147,15 @@ function doPost(e) {
         GmailApp.sendEmail(
           NOTIFY_EMAIL,
           'Neue EVN-Partner-Registrierung: ' + (data.name || data.email),
-          'Neue PowerShareHome Partner-Registrierung:\n\n' +
+          'Neue PowerShareHome Partner-Registrierung (EVN-Mitarbeiter):\n\n' +
           'Name: ' + (data.name || '') + '\n' +
           'E-Mail: ' + (data.email || '') + '\n' +
+          'Adresse: ' + (data.address || '') + ', ' + (data.plz || '') + ' ' + (data.ort || '') + '\n' +
           'Telefon: ' + (data.phone || '–') + '\n' +
-          'Abteilung: ' + (data.abteilung || '–') + '\n' +
-          'Region: ' + (data.region || '–') + '\n' +
           'Anlagen: ' + (evnEquipment || 'keine') + '\n' +
           'Smart Meter: ' + (data.smartMeter || '–') + '\n' +
-          'Nachricht: ' + (data.message || '–') + '\n' +
+          'WLAN: ' + (data.wlan || '–') + '\n' +
+          'Vertrag zugestimmt: ' + (data.acceptContract ? 'Ja' : 'Nein') + '\n' +
           'Status: ausstehend (Bestätigungs-Mail gesendet)\n' +
           'Zeitpunkt: ' + new Date().toLocaleString('de-AT') + '\n\n' +
           'Alle Registrierungen: ' + ss.getUrl(),
@@ -358,12 +363,12 @@ function doGet(e) {
     if (evnSheet) {
       var evnLastRow = evnSheet.getLastRow();
       if (evnLastRow > 1) {
-        // Token is in column 16, Status in column 15
-        var evnTokens = evnSheet.getRange(2, 16, evnLastRow - 1, 1).getValues();
+        // Token is in column 19, Status in column 18
+        var evnTokens = evnSheet.getRange(2, 19, evnLastRow - 1, 1).getValues();
         for (var j = 0; j < evnTokens.length; j++) {
           if (evnTokens[j][0] === params.token) {
             var evnRow = j + 2;
-            var evnStatus = evnSheet.getRange(evnRow, 15).getValue();
+            var evnStatus = evnSheet.getRange(evnRow, 18).getValue();
 
             if (evnStatus === 'bestätigt') {
               return ContentService
@@ -371,7 +376,7 @@ function doGet(e) {
                 .setMimeType(ContentService.MimeType.JSON);
             }
 
-            evnSheet.getRange(evnRow, 15).setValue('bestätigt');
+            evnSheet.getRange(evnRow, 18).setValue('bestätigt');
 
             var evnName = evnSheet.getRange(evnRow, 2).getValue();
             var evnEmail = evnSheet.getRange(evnRow, 3).getValue();

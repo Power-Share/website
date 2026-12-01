@@ -5,6 +5,7 @@ import {
   TrendingUp,
   Shield,
   Mail,
+  Download,
   CheckCircle,
   Loader2,
   ChevronDown,
@@ -88,16 +89,18 @@ type FormStatus = 'idle' | 'submitting' | 'success' | 'duplicate' | 'error';
 function PartnerForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
+  const [plz, setPlz] = useState('');
+  const [ort, setOrt] = useState('');
   const [phone, setPhone] = useState('');
-  const [abteilung, setAbteilung] = useState('');
-  const [region, setRegion] = useState('');
   const [equipment, setEquipment] = useState<Set<string>>(new Set());
   const [brands, setBrands] = useState<Record<string, string>>({});
   const [smartMeter, setSmartMeter] = useState('');
-  const [message, setMessage] = useState('');
+  const [wlan, setWlan] = useState('');
+  const [acceptContract, setAcceptContract] = useState(false);
+  const [acceptLeistung, setAcceptLeistung] = useState(false);
+  const [acceptDatenschutz, setAcceptDatenschutz] = useState(false);
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
-  // TODO: Partnervereinbarung PDF wird von EVN nachgereicht
-  // const [acceptPartnervertrag, setAcceptPartnervertrag] = useState(false);
   const [status, setStatus] = useState<FormStatus>('idle');
 
   const toggleEquipment = (id: string) => {
@@ -115,7 +118,7 @@ function PartnerForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!acceptPrivacy) return;
+    if (!acceptContract || !acceptLeistung || !acceptDatenschutz || !acceptPrivacy) return;
 
     setStatus('submitting');
     try {
@@ -124,13 +127,17 @@ function PartnerForm() {
           type: 'evn-mitarbeiter',
           name,
           email,
+          address,
+          plz,
+          ort,
           phone,
-          abteilung,
-          region,
           equipment: [...equipment],
           brands,
           smartMeter,
-          message,
+          wlan,
+          acceptContract,
+          acceptLeistung,
+          acceptDatenschutz,
           source: 'evn-mitarbeiter-landing',
           timestamp: new Date().toISOString(),
         });
@@ -168,8 +175,9 @@ function PartnerForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Kontaktdaten */}
       <div>
-        <h4 className="font-semibold text-text-primary mb-3">Ihre Daten</h4>
+        <h4 className="font-semibold text-text-primary mb-3">Kontaktdaten</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input
             type="text"
@@ -188,26 +196,37 @@ function PartnerForm() {
             className={inputClass}
           />
           <input
+            type="text"
+            required
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Straße und Hausnummer *"
+            className={inputClass}
+          />
+          <div className="grid grid-cols-3 gap-3">
+            <input
+              type="text"
+              required
+              value={plz}
+              onChange={(e) => setPlz(e.target.value)}
+              placeholder="PLZ *"
+              className={inputClass}
+            />
+            <input
+              type="text"
+              required
+              value={ort}
+              onChange={(e) => setOrt(e.target.value)}
+              placeholder="Ort *"
+              className={`${inputClass} col-span-2`}
+            />
+          </div>
+          <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Telefon (optional)"
             className={inputClass}
-          />
-          <input
-            type="text"
-            value={abteilung}
-            onChange={(e) => setAbteilung(e.target.value)}
-            placeholder="Abteilung / Rolle (optional)"
-            className={inputClass}
-          />
-          <input
-            type="text"
-            required
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            placeholder="Einsatzgebiet / Region *"
-            className={`${inputClass} md:col-span-2`}
           />
         </div>
       </div>
@@ -283,19 +302,111 @@ function PartnerForm() {
         </div>
       </div>
 
+      {/* WLAN */}
       <div>
-        <h4 className="font-semibold text-text-primary mb-2">Nachricht (optional)</h4>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          rows={3}
-          placeholder="Haben Sie Fragen oder Anmerkungen?"
-          className={inputClass}
-        />
+        <h4 className="font-semibold text-text-primary mb-2">WLAN am Zählerkasten verfügbar?</h4>
+        <div className="flex gap-2">
+          {['Ja', 'Nein', 'Weiß nicht'].map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => setWlan(opt)}
+              className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                wlan === opt
+                  ? 'bg-teal text-white border-teal'
+                  : 'bg-bg-surface text-text-secondary border-border hover:border-teal'
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Vertragsübersicht */}
+      <div className="bg-bg-secondary border border-border rounded-xl p-5 space-y-2.5">
+        <h4 className="font-semibold text-text-primary">Vertragsübersicht</h4>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+          <dt className="text-text-muted">Kosten:</dt>
+          <dd className="text-text-primary">Kostenlos (gesamte Projektdauer)</dd>
+          <dt className="text-text-muted">Laufzeit:</dt>
+          <dd className="text-text-primary">Befristet bis 29.02.2028</dd>
+          <dt className="text-text-muted">Kündigung:</dt>
+          <dd className="text-text-primary">Jederzeit, 1 Monat Frist zum Monatsende</dd>
+          <dt className="text-text-muted">Geräte:</dt>
+          <dd className="text-text-primary">Leihgabe während der Laufzeit; kostenloser Eigentumsübergang am 29.02.2028 bei aufrechtem Vertrag</dd>
+        </dl>
+        <div className="pt-2 border-t border-border text-xs text-text-muted">
+          Vertragspartner: Power Share FlexCo · Berggasse 5, 1090 Wien · FN 688982 i · ATU83693647 ·{' '}
+          <a href="mailto:hello@power-share.io" className="text-teal">hello@power-share.io</a>
+        </div>
       </div>
 
       {/* Zustimmungen */}
-      <div className="space-y-3">
+      <div className="space-y-3 pt-2">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={acceptContract}
+            onChange={(e) => setAcceptContract(e.target.checked)}
+            className="mt-1 w-5 h-5 rounded border-border text-teal focus:ring-teal accent-teal shrink-0"
+          />
+          <span className="text-text-secondary text-sm leading-relaxed">
+            Ich stimme dem{' '}
+            <a
+              href="/docs/PowerShareHome_Teilnahmevertrag_Power_Share_FlexCo.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal underline underline-offset-2"
+            >
+              Teilnahmevertrag
+            </a>{' '}
+            zu und möchte am Projekt PowerShareHome teilnehmen. *
+          </span>
+        </label>
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={acceptLeistung}
+            onChange={(e) => setAcceptLeistung(e.target.checked)}
+            className="mt-1 w-5 h-5 rounded border-border text-teal focus:ring-teal accent-teal shrink-0"
+          />
+          <span className="text-text-secondary text-sm leading-relaxed">
+            Ich habe die{' '}
+            <a
+              href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal underline underline-offset-2"
+            >
+              Leistungsbeschreibung
+            </a>{' '}
+            zur Kenntnis genommen. *
+          </span>
+        </label>
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={acceptDatenschutz}
+            onChange={(e) => setAcceptDatenschutz(e.target.checked)}
+            className="mt-1 w-5 h-5 rounded border-border text-teal focus:ring-teal accent-teal shrink-0"
+          />
+          <span className="text-text-secondary text-sm leading-relaxed">
+            Ich habe die{' '}
+            <a
+              href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-2_Datenschutzinformation.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal underline underline-offset-2"
+            >
+              Datenschutzinformation
+            </a>{' '}
+            gelesen. *
+          </span>
+        </label>
         <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
@@ -312,44 +423,54 @@ function PartnerForm() {
               rel="noopener noreferrer"
               className="text-teal underline underline-offset-2"
             >
-              Datenschutzerklärung
-            </a>{' '}
-            zu und bin damit einverstanden, dass meine Daten zur Kontaktaufnahme verwendet werden. *
-          </span>
-        </label>
-
-        {/* TODO: Partnervereinbarung Checkbox — PDF wird von EVN nachgereicht
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            required
-            checked={acceptPartnervertrag}
-            onChange={(e) => setAcceptPartnervertrag(e.target.checked)}
-            className="mt-1 w-5 h-5 rounded border-border text-teal focus:ring-teal accent-teal shrink-0"
-          />
-          <span className="text-text-secondary text-sm leading-relaxed">
-            Ich stimme der{' '}
-            <a
-              href="/docs/PowerShareHome_Partnervereinbarung_EVN.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-teal underline underline-offset-2"
-            >
-              Partnervereinbarung
+              Datenschutzerklärung der Website
             </a>{' '}
             zu. *
           </span>
         </label>
-        */}
       </div>
 
+      {/* Downloads */}
+      <div className="pt-2 border-t border-border">
+        <p className="text-text-muted text-xs mb-2">
+          Sie können die Unterlagen auch direkt herunterladen:
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/docs/PowerShareHome_Teilnahmevertrag_Power_Share_FlexCo.pdf"
+            download="PowerShareHome_Teilnahmevertrag_Power_Share_FlexCo.pdf"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-muted border border-border rounded-lg hover:border-teal hover:text-teal transition-colors"
+          >
+            <Download className="w-3 h-3" />
+            Teilnahmevertrag
+          </a>
+          <a
+            href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
+            download="PowerShareHome_Teilnahmevertrag_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-muted border border-border rounded-lg hover:border-teal hover:text-teal transition-colors"
+          >
+            <Download className="w-3 h-3" />
+            Leistungsbeschreibung
+          </a>
+          <a
+            href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-2_Datenschutzinformation.pdf"
+            download="PowerShareHome_Teilnahmevertrag_Anlage-2_Datenschutzinformation.pdf"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-muted border border-border rounded-lg hover:border-teal hover:text-teal transition-colors"
+          >
+            <Download className="w-3 h-3" />
+            Datenschutzinformation
+          </a>
+        </div>
+      </div>
+
+      {/* Submit */}
       <button
         type="submit"
-        disabled={status === 'submitting' || !acceptPrivacy}
+        disabled={status === 'submitting' || !acceptContract || !acceptLeistung || !acceptDatenschutz || !acceptPrivacy}
         className="w-full bg-teal text-white font-semibold py-4 rounded-xl hover:bg-teal-dark transition-colors text-lg flex items-center justify-center gap-2 disabled:opacity-50"
       >
         {status === 'submitting' && <Loader2 className="animate-spin" size={20} />}
-        Jetzt registrieren
+        Verbindlich anmelden
       </button>
 
       {status === 'error' && (
