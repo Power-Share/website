@@ -117,27 +117,27 @@ function doPost(e) {
       var evnConfirmUrl = SITE_URL + '/evn-mitarbeiter?confirm_token=' + evnToken;
       var evnPlainBody =
         'Hallo ' + (data.name || '') + ',\n\n' +
-        'vielen Dank für Ihre Registrierung als PowerShareHome-Partner!\n\n' +
+        'vielen Dank für Ihre Anmeldung bei PowerShareHome!\n\n' +
         'Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:\n' + evnConfirmUrl + '\n\n' +
-        'Nach der Bestätigung melden wir uns bei Ihnen mit allen weiteren Informationen zum Onboarding.\n\n' +
-        'Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.\n\n' +
+        'Nach erfolgreicher Bestätigung melden wir uns bei Ihnen mit allen weiteren Informationen zum Installationsablauf.\n\n' +
+        'Falls Sie sich nicht angemeldet haben, können Sie diese E-Mail ignorieren.\n\n' +
         'Liebe Grüße,\nDas Power Share Team';
       var evnHtmlBody =
         '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">' +
         '<h2>Hallo ' + (data.name || '') + ',</h2>' +
-        '<p>vielen Dank für Ihre Registrierung als PowerShareHome-Partner!</p>' +
+        '<p>vielen Dank für Ihre Anmeldung bei PowerShareHome!</p>' +
         '<p>Bitte bestätigen Sie Ihre E-Mail-Adresse, indem Sie auf den folgenden Button klicken:</p>' +
         '<p style="text-align:center;margin:30px 0">' +
-        '<a href="' + evnConfirmUrl + '" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:6px;font-size:16px">Registrierung bestätigen</a>' +
+        '<a href="' + evnConfirmUrl + '" style="background:#16a34a;color:#fff;padding:14px 28px;text-decoration:none;border-radius:6px;font-size:16px">Anmeldung bestätigen</a>' +
         '</p>' +
         '<p>Oder kopieren Sie diesen Link in Ihren Browser:<br>' +
         '<a href="' + evnConfirmUrl + '">' + evnConfirmUrl + '</a></p>' +
-        '<p>Nach der Bestätigung melden wir uns bei Ihnen mit allen weiteren Informationen zum Onboarding.</p>' +
-        '<p>Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.</p>' +
+        '<p>Nach erfolgreicher Bestätigung melden wir uns bei Ihnen mit allen weiteren Informationen zum Installationsablauf.</p>' +
+        '<p>Falls Sie sich nicht angemeldet haben, können Sie diese E-Mail ignorieren.</p>' +
         '<p>Liebe Grüße,<br>Das Power Share Team</p>' +
         '</div>';
       GmailApp.sendEmail(data.email,
-        'Bitte bestätigen Sie Ihre Registrierung bei PowerShareHome',
+        'Bitte bestätigen Sie Ihre Anmeldung bei PowerShareHome',
         evnPlainBody,
         { htmlBody: evnHtmlBody, name: 'Power Share', from: NOTIFY_EMAIL, replyTo: NOTIFY_EMAIL }
       );
@@ -146,8 +146,8 @@ function doPost(e) {
       if (NOTIFY_EMAIL) {
         GmailApp.sendEmail(
           NOTIFY_EMAIL,
-          'Neue EVN-Partner-Registrierung: ' + (data.name || data.email),
-          'Neue PowerShareHome Partner-Registrierung (EVN-Mitarbeiter):\n\n' +
+          'Neue EVN-Mitarbeiter-Anmeldung: ' + (data.name || data.email),
+          'Neue PowerShareHome Anmeldung (EVN-Mitarbeiter):\n\n' +
           'Name: ' + (data.name || '') + '\n' +
           'E-Mail: ' + (data.email || '') + '\n' +
           'Adresse: ' + (data.address || '') + ', ' + (data.plz || '') + ' ' + (data.ort || '') + '\n' +
@@ -384,8 +384,8 @@ function doGet(e) {
             if (NOTIFY_EMAIL) {
               GmailApp.sendEmail(
                 NOTIFY_EMAIL,
-                'EVN-Partner BESTÄTIGT: ' + (evnName || evnEmail),
-                'Die Partner-Registrierung wurde per E-Mail bestätigt:\n\n' +
+                'EVN-Anmeldung BESTÄTIGT: ' + (evnName || evnEmail),
+                'Die Anmeldung wurde per E-Mail bestätigt:\n\n' +
                 'Name: ' + evnName + '\n' +
                 'E-Mail: ' + evnEmail + '\n' +
                 'Bestätigt am: ' + new Date().toLocaleString('de-AT') + '\n\n' +

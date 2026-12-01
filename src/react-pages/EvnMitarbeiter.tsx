@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 import {
-  Wrench,
-  Users,
-  TrendingUp,
-  Shield,
+  Zap,
+  Monitor,
+  Battery,
+  Car,
   Mail,
   Download,
   CheckCircle,
@@ -12,7 +12,6 @@ import {
   Cpu,
   Radio,
   Smartphone,
-  Zap,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -49,24 +48,28 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 const faqs = [
   {
-    q: 'Brauche ich technische Vorkenntnisse?',
-    a: 'Nein. Die Installation ist einfach (Plug & Play) und wir bieten eine umfassende Schulung an. Technischer Support steht Ihnen jederzeit zur Verfügung.',
+    q: 'Muss ich eine PV-Anlage haben?',
+    a: 'Nein. Auch Haushalte ohne PV-Anlage oder flexible Verbraucher können teilnehmen.',
   },
   {
-    q: 'Wie läuft die Installation beim Kunden ab?',
-    a: 'Energy-Agent an die Steckdose anschließen, Smart-Meter-Adapter am Zähler anbringen, WLAN verbinden — fertig. Die Einrichtung dauert in der Regel unter 30 Minuten.',
+    q: 'Bleibt mein Stromlieferant?',
+    a: 'Ja. Die Energiegemeinschaft ergänzt die normale Versorgung. Ihr bestehender Stromvertrag bleibt unberührt.',
   },
   {
-    q: 'In welchem Gebiet kann ich das Produkt anbieten?',
-    a: 'Aktuell fokussieren wir uns auf das EVN-Netzgebiet in Niederösterreich. Eine Ausweitung ist geplant.',
+    q: 'Kostet die Projekt-Hardware etwas?',
+    a: 'Nein. Die benötigten Geräte werden im Rahmen des Projekts kostenlos zur Verfügung gestellt.',
   },
   {
-    q: 'Erhalte ich Marketingmaterial?',
-    a: 'Ja, nach dem Onboarding stellen wir Ihnen Infomaterial, Produktbeschreibungen und Präsentationsunterlagen zur Verfügung.',
+    q: 'Sind Einsparungen garantiert?',
+    a: 'Nein. Finanzielle Vorteile hängen von individuellen und äußeren Rahmenbedingungen ab.',
   },
   {
-    q: 'Was kostet die Teilnahme am Partnerprogramm?',
-    a: 'Die Teilnahme ist kostenlos. Details zur Zusammenarbeit und Vergütung besprechen wir im Onboarding-Gespräch.',
+    q: 'Kann ich wieder aussteigen?',
+    a: 'Ja, eine Vertragskündigung ist jederzeit möglich.',
+  },
+  {
+    q: 'Was passiert mit meinen Daten?',
+    a: 'Die Daten werden am Energy-Agent vor Ort grundverarbeitet. Nur die für die Optimierung relevanten Daten werden übermittelt. Details stehen in den Datenschutz- und Vertragsunterlagen.',
   },
 ];
 
@@ -166,7 +169,7 @@ function PartnerForm() {
           Anmeldung erfolgreich!
         </h3>
         <p className="text-text-secondary">
-          Vielen Dank für Ihr Interesse am PowerShareHome-Partnerprogramm.
+          Vielen Dank für Ihre Anmeldung zum Projekt PowerShareHome.
           Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen soeben gesendet haben.
         </p>
       </div>
@@ -523,9 +526,9 @@ function ConfirmationBanner() {
     return (
       <div className="bg-green/10 border border-green/30 rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
         <CheckCircle className="text-green mx-auto mb-3" size={40} />
-        <h3 className="text-lg font-bold text-text-primary mb-1">E-Mail bestätigt!</h3>
+        <h3 className="text-lg font-bold text-text-primary mb-1">Anmeldung bestätigt!</h3>
         <p className="text-text-secondary text-sm">
-          Vielen Dank — Ihre Registrierung als PowerShareHome-Partner ist nun bestätigt.
+          Vielen Dank — Ihre Teilnahme am Projekt PowerShareHome ist nun bestätigt.
           Wir melden uns in Kürze mit den nächsten Schritten.
         </p>
       </div>
@@ -537,7 +540,7 @@ function ConfirmationBanner() {
       <div className="bg-teal/10 border border-teal/30 rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
         <CheckCircle className="text-teal mx-auto mb-3" size={40} />
         <h3 className="text-lg font-bold text-text-primary mb-1">Bereits bestätigt</h3>
-        <p className="text-text-secondary text-sm">Ihre Registrierung wurde bereits bestätigt.</p>
+        <p className="text-text-secondary text-sm">Ihre Anmeldung wurde bereits bestätigt.</p>
       </div>
     );
   }
@@ -566,41 +569,41 @@ export function EvnMitarbeiter() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <motion.div {...fadeIn}>
             <p className="inline-block px-4 py-1.5 rounded-full bg-teal/15 text-teal text-sm font-medium mb-6">
-              EVN-Partnerprogramm
+              Exklusiv für EVN-Mitarbeiter
             </p>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
               PowerShare<span className="text-teal">Home</span>
-              <span className="block text-2xl md:text-3xl font-medium text-white/80 mt-3">
-                für EVN-Mitarbeiter
-              </span>
             </h1>
-            <p className="text-xl md:text-2xl text-white/70 mb-8 max-w-2xl mx-auto">
-              Werden Sie Partner und bringen Sie intelligentes Energiemanagement zu Ihren Kunden im EVN-Netzgebiet.
+            <p className="text-xl md:text-2xl text-white/80 mb-8">
+              Gemeinsam Energie intelligent nutzen
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Was ist PowerShareHome */}
+      {/* Worum geht es */}
       <section className="py-16 md:py-20">
         <div className="max-w-4xl mx-auto px-6">
           <motion.div {...fadeIn}>
-            <h2 className="text-3xl font-bold text-text-primary mb-6">Was ist PowerShareHome?</h2>
+            <h2 className="text-3xl font-bold text-text-primary mb-6">Worum geht es?</h2>
             <div className="space-y-4 text-text-secondary text-lg leading-relaxed">
               <p>
-                <strong className="text-text-primary">PowerShareHome</strong> ist ein intelligentes
-                Home Energy Management System (HEMS), das Stromerzeugung und -verbrauch im Haushalt
-                optimal aufeinander abstimmt.
+                Mit <strong className="text-text-primary">PowerShareHome</strong> haben Sie die
+                Möglichkeit, Ihren selbst erzeugten erneuerbaren Strom noch besser zu nutzen und
+                aktiv an der Energiewende mitzuwirken.
               </p>
               <p>
-                Ob PV-Anlage, Batteriespeicher, Wallbox oder Wärmepumpe — das System vernetzt alle
-                Komponenten und optimiert den Eigenverbrauch automatisch. Zusätzlich ermöglicht es die
-                Teilnahme an Energiegemeinschaften.
+                Als EVN-Mitarbeiter erhalten Sie ein{' '}
+                <strong className="text-text-primary">
+                  kostenloses Home Energy Management System (HEMS)
+                </strong>
+                . Dieses intelligente System stimmt Stromerzeugung und Stromverbrauch optimal
+                aufeinander ab. Geräte wie Batteriespeicher, Wallbox oder Wärmepumpe werden dabei
+                automatisch berücksichtigt.
               </p>
               <p>
-                Als <strong className="text-text-primary">EVN-Mitarbeiter</strong> können Sie dieses
-                System bei Ihren Kunden installieren, live demonstrieren und so ein zusätzliches
-                Serviceangebot im EVN-Netzgebiet schaffen.
+                Erleben Sie die Technologie selbst zuhause — und empfehlen Sie sie bei Überzeugung
+                gerne weiter.
               </p>
             </div>
           </motion.div>
@@ -612,30 +615,30 @@ export function EvnMitarbeiter() {
         <div className="max-w-5xl mx-auto px-6">
           <motion.div {...fadeIn}>
             <h2 className="text-3xl font-bold text-text-primary mb-10 text-center">
-              Ihre Vorteile als Partner
+              Ihre Vorteile als Teilnehmer
             </h2>
           </motion.div>
           <div className="grid md:grid-cols-2 gap-6">
             {[
               {
-                icon: Wrench,
-                title: 'Einfache Installation',
-                desc: 'Plug-and-Play-Hardware: Energy-Agent anschließen, Smart-Meter-Adapter montieren, fertig. Keine aufwändige Konfiguration nötig.',
+                icon: Zap,
+                title: 'Kostenloses Energiemanagementsystem',
+                desc: 'HEMS inklusive App, das Ihre Energieflüsse sichtbar macht und Geräte intelligent verbindet.',
               },
               {
-                icon: TrendingUp,
-                title: 'Erweitertes Serviceangebot',
-                desc: 'Bieten Sie Ihren Kunden ein innovatives HEMS-Produkt und positionieren Sie sich als Ansprechpartner für die Energiewende.',
+                icon: Monitor,
+                title: 'Optimierung Ihres Haushalts',
+                desc: 'PV-Anlage, Heimspeicher, Wallbox und flexible Verbraucher werden auf Ihre gewählte Strategie abgestimmt.',
               },
               {
-                icon: Users,
-                title: 'Kundenbindung stärken',
-                desc: 'Schaffen Sie echten Mehrwert mit intelligenter Energieoptimierung und Transparenz für Ihre Kunden im EVN-Netzgebiet.',
+                icon: Battery,
+                title: 'Eigenverbrauch maximieren',
+                desc: 'Ob mit oder ohne PV-Anlage — nutzen Sie durch Live-Daten und automatische Steuerung mehr vom eigenen Strom.',
               },
               {
-                icon: Shield,
-                title: 'Schulung & Support',
-                desc: 'Umfassende Einschulung und laufender technischer Support. Sie werden bestens vorbereitet.',
+                icon: Car,
+                title: 'Mitgestaltung & keine Bindung',
+                desc: 'Bringen Sie Feedback und Ideen ein. Keine Kosten im Projektzeitraum, Kündigung jederzeit möglich.',
               },
             ].map(({ icon: Icon, title, desc }) => (
               <motion.div
@@ -687,35 +690,35 @@ export function EvnMitarbeiter() {
         </div>
       </section>
 
-      {/* So funktioniert's */}
+      {/* Schritte zur Teilnahme */}
       <section className="py-16 md:py-20 bg-bg-secondary">
         <div className="max-w-4xl mx-auto px-6">
           <motion.div {...fadeIn}>
             <h2 className="text-3xl font-bold text-text-primary mb-10 text-center">
-              So werden Sie Partner
+              Schritte zur Teilnahme
             </h2>
           </motion.div>
           <div className="space-y-6">
             {[
               {
                 step: '1',
-                title: 'Registrieren',
+                title: 'Online-Anmeldung',
                 desc: 'Füllen Sie das Formular unten aus und bestätigen Sie Ihre E-Mail-Adresse.',
               },
               {
                 step: '2',
-                title: 'Onboarding & Schulung',
-                desc: 'Sie erhalten eine Einführung in das System, Installationsanleitung und Zugang zu allen Unterlagen.',
+                title: 'Vertragszustimmung',
+                desc: 'Stimmen Sie dem Teilnahmevertrag zu und laden Sie die Unterlagen herunter.',
               },
               {
                 step: '3',
-                title: 'Installieren & Demonstrieren',
-                desc: 'Installieren Sie PowerShareHome bei Kunden und zeigen Sie die Vorteile live mit der App.',
+                title: 'Geräte in Betrieb nehmen',
+                desc: 'Energy-Agent an die Steckdose anschließen, mit dem WLAN verbinden und den Smart-Meter-Adapter am Zähler anbringen.',
               },
               {
                 step: '4',
-                title: 'Weiterempfehlen',
-                desc: 'Zufriedene Kunden empfehlen weiter — Sie werden zum Ansprechpartner für intelligentes Energiemanagement.',
+                title: 'Optimierung starten',
+                desc: 'Verfolgen Sie Ihre Energieflüsse in der App und profitieren Sie von der automatischen Optimierung.',
               },
             ].map(({ step, title, desc }) => (
               <motion.div
@@ -743,10 +746,10 @@ export function EvnMitarbeiter() {
         <div className="max-w-2xl mx-auto px-6">
           <motion.div {...fadeIn}>
             <h2 className="text-3xl font-bold text-text-primary mb-3 text-center">
-              Jetzt registrieren
+              Jetzt anmelden
             </h2>
             <p className="text-text-secondary text-center mb-10">
-              Melden Sie sich an und wir nehmen zeitnah Kontakt mit Ihnen auf.
+              Füllen Sie das Formular aus, um sich für PowerShareHome anzumelden.
             </p>
           </motion.div>
           <motion.div
@@ -778,9 +781,9 @@ export function EvnMitarbeiter() {
       <section className="py-16 md:py-20 bg-navy text-white">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <motion.div {...fadeIn}>
-            <h2 className="text-3xl font-bold mb-4">Fragen zum Partnerprogramm?</h2>
+            <h2 className="text-3xl font-bold mb-4">Fragen zum Projekt?</h2>
             <p className="text-white/70 mb-8 text-lg">
-              Wir freuen uns auf Ihre Nachricht.
+              Wir sind für Sie da — schreiben Sie uns einfach.
             </p>
             <a
               href="mailto:hello@power-share.io"
