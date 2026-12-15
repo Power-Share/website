@@ -48,6 +48,10 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 const faqs = [
   {
+    q: 'Funktioniert das HEMS mit meinem Netzbetreiber?',
+    a: 'Derzeit ist das System voll kompatibel mit Smart Metern von Netz Niederösterreich. Bei Wiener Netze und Netz Oberösterreich ist eine Anbindung möglich, erfordert jedoch eine zusätzliche Stromversorgung am Zählerkasten. Netz Burgenland und Energienetze Steiermark befinden sich aktuell in der Testphase. Sollte Ihr Netzbetreiber nicht aufgeführt sein, kontaktieren Sie uns bitte — wir prüfen die Kompatibilität gerne.',
+  },
+  {
     q: 'Muss ich eine PV-Anlage haben?',
     a: 'Nein. Auch Haushalte ohne PV-Anlage oder flexible Verbraucher können teilnehmen.',
   },
@@ -283,15 +287,38 @@ function PartnerForm() {
       {/* Smart Meter Hinweis */}
       <div className="bg-bg-secondary border border-border rounded-xl p-5">
         <h4 className="font-semibold text-text-primary mb-2">Smart Meter & Schlüssel</h4>
-        <p className="text-text-secondary text-sm leading-relaxed">
+        <p className="text-text-secondary text-sm leading-relaxed mb-3">
           Für die Nutzung des HEMS benötigen Sie einen freigeschalteten Smart Meter sowie einen
           Smart-Meter-Schlüssel Ihres Netzbetreibers.
         </p>
+        <p className="text-text-primary text-sm font-medium mb-1.5">Kompatible Netzbetreiber:</p>
+        <ul className="text-text-secondary text-sm space-y-1 mb-3">
+          <li className="flex items-start gap-2">
+            <span className="text-green shrink-0">●</span>
+            <span><strong className="text-text-primary">Netz Niederösterreich</strong> — voll kompatibel</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-green shrink-0">●</span>
+            <span><strong className="text-text-primary">Wiener Netze</strong> — kompatibel (zusätzliche Stromversorgung am Zähler erforderlich)</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-green shrink-0">●</span>
+            <span><strong className="text-text-primary">Netz Oberösterreich</strong> — kompatibel (zusätzliche Stromversorgung am Zähler erforderlich)</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-yellow shrink-0">●</span>
+            <span><strong className="text-text-primary">Netz Burgenland</strong> — in Testung</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-yellow shrink-0">●</span>
+            <span><strong className="text-text-primary">Energienetze Steiermark</strong> — in Testung</span>
+          </li>
+        </ul>
         <a
           href="/docs/egon_Anleitung_Smart_Meter_Schluessel_Netz_NOE.pdf"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-xs text-teal border border-teal/30 rounded-lg hover:bg-teal/5 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-teal border border-teal/30 rounded-lg hover:bg-teal/5 transition-colors"
         >
           <Download className="w-3 h-3" />
           So beantragen Sie Ihren Smart-Meter-Schlüssel bei Netz Niederösterreich
