@@ -98,7 +98,6 @@ function PartnerForm() {
   const [phone, setPhone] = useState('');
   const [equipment, setEquipment] = useState<Set<string>>(new Set());
   const [brands, setBrands] = useState<Record<string, string>>({});
-  const [smartMeter, setSmartMeter] = useState('');
   const [acceptContract, setAcceptContract] = useState(false);
   const [acceptLeistung, setAcceptLeistung] = useState(false);
   const [acceptDatenschutz, setAcceptDatenschutz] = useState(false);
@@ -135,7 +134,6 @@ function PartnerForm() {
           phone,
           equipment: [...equipment],
           brands,
-          smartMeter,
           acceptContract,
           acceptLeistung,
           acceptDatenschutz,
@@ -282,25 +280,22 @@ function PartnerForm() {
         )}
       </div>
 
-      {/* Smart Meter */}
-      <div>
-        <h4 className="font-semibold text-text-primary mb-2">Smart Meter vorhanden?</h4>
-        <div className="flex gap-2">
-          {['Ja', 'Nein', 'Weiß nicht'].map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => setSmartMeter(opt)}
-              className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                smartMeter === opt
-                  ? 'bg-teal text-white border-teal'
-                  : 'bg-bg-surface text-text-secondary border-border hover:border-teal'
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
+      {/* Smart Meter Hinweis */}
+      <div className="bg-bg-secondary border border-border rounded-xl p-5">
+        <h4 className="font-semibold text-text-primary mb-2">Smart Meter & Schlüssel</h4>
+        <p className="text-text-secondary text-sm leading-relaxed">
+          Für die Nutzung des HEMS benötigen Sie einen freigeschalteten Smart Meter sowie einen
+          Smart-Meter-Schlüssel Ihres Netzbetreibers.
+        </p>
+        <a
+          href="/docs/egon_Anleitung_Smart_Meter_Schluessel_Netz_NOE.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-xs text-teal border border-teal/30 rounded-lg hover:bg-teal/5 transition-colors"
+        >
+          <Download className="w-3 h-3" />
+          So beantragen Sie Ihren Smart-Meter-Schlüssel bei Netz Niederösterreich
+        </a>
       </div>
 
       {/* Vertragsübersicht */}
