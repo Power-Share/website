@@ -49,7 +49,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 const faqs = [
   {
     q: 'Funktioniert das HEMS mit meinem Netzbetreiber?',
-    a: 'Derzeit ist das System voll kompatibel mit Smart Metern von Netz Niederösterreich. Bei Wiener Netze und Netz Oberösterreich ist eine Anbindung möglich, erfordert jedoch eine zusätzliche Stromversorgung am Zählerkasten. Netz Burgenland und Energienetze Steiermark befinden sich aktuell in der Testphase. Sollte Ihr Netzbetreiber nicht aufgeführt sein, kontaktieren Sie uns bitte — wir prüfen die Kompatibilität gerne.',
+    a: 'Derzeit ist das System voll kompatibel mit Smart Metern von Netz Niederösterreich. Bei Wiener Netze und Netz Oberösterreich ist eine Anbindung möglich, jedoch wird eine fixe Stromversorgung beim Zähler benötigt. Netz Burgenland und E-Netze Steiermark befinden sich aktuell in der Testphase. Sollte Ihr Netzbetreiber nicht aufgeführt sein, kontaktieren Sie uns bitte — wir prüfen die Kompatibilität gerne.',
   },
   {
     q: 'Muss ich eine PV-Anlage haben?',
@@ -299,19 +299,11 @@ function PartnerForm() {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-green shrink-0">●</span>
-            <span><strong className="text-text-primary">Wiener Netze</strong> — kompatibel (zusätzliche Stromversorgung am Zähler erforderlich)</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-green shrink-0">●</span>
-            <span><strong className="text-text-primary">Netz Oberösterreich</strong> — kompatibel (zusätzliche Stromversorgung am Zähler erforderlich)</span>
+            <span><strong className="text-text-primary">Wiener Netze & Netz Oberösterreich</strong> — kompatibel, jedoch wird eine fixe Stromversorgung beim Zähler benötigt</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-yellow shrink-0">●</span>
-            <span><strong className="text-text-primary">Netz Burgenland</strong> — in Testung</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-yellow shrink-0">●</span>
-            <span><strong className="text-text-primary">Energienetze Steiermark</strong> — in Testung</span>
+            <span><strong className="text-text-primary">Netz Burgenland und E-Netze Steiermark</strong> — in Testung</span>
           </li>
         </ul>
         <a
