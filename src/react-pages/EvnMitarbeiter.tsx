@@ -330,7 +330,7 @@ function PartnerForm() {
           <span className="text-text-secondary text-sm leading-relaxed">
             Ich stimme dem{' '}
             <a
-              href="/docs/PowerShareHome_Teilnahmevertrag_Power_Share_FlexCo.pdf"
+              href="/docs/PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Power_Share_FlexCo.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="text-teal underline underline-offset-2"
@@ -351,7 +351,7 @@ function PartnerForm() {
           <span className="text-text-secondary text-sm leading-relaxed">
             Ich habe die{' '}
             <a
-              href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
+              href="/docs/PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="text-teal underline underline-offset-2"
@@ -372,7 +372,7 @@ function PartnerForm() {
           <span className="text-text-secondary text-sm leading-relaxed">
             Ich habe die{' '}
             <a
-              href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-2_Datenschutzinformation.pdf"
+              href="/docs/PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Anlage-2_Datenschutzinformation.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="text-teal underline underline-offset-2"
@@ -412,24 +412,24 @@ function PartnerForm() {
         </p>
         <div className="flex flex-wrap gap-2">
           <a
-            href="/docs/PowerShareHome_Teilnahmevertrag_Power_Share_FlexCo.pdf"
-            download="PowerShareHome_Teilnahmevertrag_Power_Share_FlexCo.pdf"
+            href="/docs/PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Power_Share_FlexCo.pdf"
+            download="PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Power_Share_FlexCo.pdf"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-muted border border-border rounded-lg hover:border-teal hover:text-teal transition-colors"
           >
             <Download className="w-3 h-3" />
             Teilnahmevertrag
           </a>
           <a
-            href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
-            download="PowerShareHome_Teilnahmevertrag_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
+            href="/docs/PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
+            download="PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Anlage-1_Leistungsbeschreibung_HEMS.pdf"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-muted border border-border rounded-lg hover:border-teal hover:text-teal transition-colors"
           >
             <Download className="w-3 h-3" />
             Leistungsbeschreibung
           </a>
           <a
-            href="/docs/PowerShareHome_Teilnahmevertrag_Anlage-2_Datenschutzinformation.pdf"
-            download="PowerShareHome_Teilnahmevertrag_Anlage-2_Datenschutzinformation.pdf"
+            href="/docs/PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Anlage-2_Datenschutzinformation.pdf"
+            download="PowerShareHome_Teilnahmevertrag_EVN-Mitarbeiter_Anlage-2_Datenschutzinformation.pdf"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-text-muted border border-border rounded-lg hover:border-teal hover:text-teal transition-colors"
           >
             <Download className="w-3 h-3" />
