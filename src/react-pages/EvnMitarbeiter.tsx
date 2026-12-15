@@ -713,13 +713,14 @@ export function EvnMitarbeiter() {
                 step: '3',
                 title: 'Geräte in Betrieb nehmen',
                 desc: 'Energy-Agent an die Steckdose anschließen, mit dem WLAN verbinden und den Smart-Meter-Adapter am Zähler anbringen.',
+                link: { href: '/docs/energy-agent-kurzanleitung.pdf', label: 'Kurzanleitung Energy-Agent (PDF)' },
               },
               {
                 step: '4',
                 title: 'Optimierung starten',
                 desc: 'Verfolgen Sie Ihre Energieflüsse in der App und profitieren Sie von der automatischen Optimierung.',
               },
-            ].map(({ step, title, desc }) => (
+            ].map(({ step, title, desc, link }: { step: string; title: string; desc: string; link?: { href: string; label: string } }) => (
               <motion.div
                 key={step}
                 {...fadeIn}
@@ -732,6 +733,17 @@ export function EvnMitarbeiter() {
                   <div>
                     <h3 className="font-semibold text-text-primary text-lg">{title}</h3>
                     <p className="text-text-secondary mt-1">{desc}</p>
+                    {link && (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-xs text-teal border border-teal/30 rounded-lg hover:bg-teal/5 transition-colors"
+                      >
+                        <Download className="w-3 h-3" />
+                        {link.label}
+                      </a>
+                    )}
                   </div>
                 </div>
               </motion.div>
